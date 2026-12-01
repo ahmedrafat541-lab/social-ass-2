@@ -18,6 +18,11 @@ const envSchema = z.object({
   SMTP_PASS: z.string().min(1),
   EMAIL_FROM: z.string().email(),
   GOOGLE_CLIENT_ID: z.string().min(1),
+  AWS_REGION: z.string().default("us-east-1"),
+  AWS_ACCESS_KEY_ID: z.string().default(""),
+  AWS_SECRET_ACCESS_KEY: z.string().default(""),
+  S3_BUCKET_NAME: z.string().default(""),
+  APPLICATION_NAME: z.string().default("social-app"),
 });
 
 const parsedEnv = envSchema.safeParse(process.env);

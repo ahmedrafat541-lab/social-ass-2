@@ -1,4 +1,5 @@
-import { Schema, model, HydratedDocument } from "mongoose";
+import { Schema, model, HydratedDocument, Query } from "mongoose";
+import bcrypt from "bcrypt";
 
 export enum AuthProvider {
   LOCAL = "local",
@@ -14,6 +15,7 @@ export interface IUser {
   avatarUrl: string;
   isVerified: boolean;
   isPrivate: boolean;
+  isDeleted?: boolean;
   provider: AuthProvider;
   googleId?: string;
   followersCount: number;
@@ -68,6 +70,10 @@ const userSchema = new Schema<IUser>(
       type: Boolean,
       default: false,
     },
+    isDeleted: {
+      type: Boolean,
+      default: false,
+    },
     provider: {
       type: String,
       enum: Object.values(AuthProvider),
@@ -90,5 +96,19 @@ const userSchema = new Schema<IUser>(
     timestamps: true,
   }
 );
+
+userSchema.pre("save", async function () {
+  if (!this.isModified("password") || !this.password) return;
+  this.password = await bcrypt.hash(this.password, 10);
+});
+
+userSchema.pre(/^find/, function (this: Query<any, IUser>) {
+  const query = this.getQuery();
+  if (query.paranoid === false) {
+    delete query.paranoid;
+  } else {
+    this.setQuery({ ...query, isDeleted: { $ne: true } });
+  }
+});
 
 export const UserModel = model<IUser>("User", userSchema);

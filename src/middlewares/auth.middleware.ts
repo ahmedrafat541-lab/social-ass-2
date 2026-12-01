@@ -14,6 +14,7 @@ declare global {
         jti: string;
         exp?: number;
       };
+      decoded?: TokenPayload;
     }
   }
 }
@@ -21,11 +22,15 @@ declare global {
 export const authenticate = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const authHeader = req.headers.authorization;
-    if (!authHeader || !authHeader.startsWith("Bearer ")) {
+    if (!authHeader) {
       throw new AppError("Unauthorized, token is required", 401);
     }
 
-    const token = authHeader.split(" ")[1];
+    const [prefix, token] = authHeader.split(" ");
+    if (prefix !== "Bearer" || !token) {
+      throw new AppError("Unauthorized, invalid token format", 401);
+    }
+
     let decoded: TokenPayload;
 
     try {
@@ -49,6 +54,7 @@ export const authenticate = async (req: Request, res: Response, next: NextFuncti
       throw new AppError("Please verify your email first", 403);
     }
 
+    req.decoded = decoded;
     req.user = {
       id: user._id.toString(),
       email: user.email,

@@ -57,12 +57,11 @@ export class AuthService {
       throw new AppError("username is already taken", 409);
     }
 
-    const hashedPassword = await hashText(dto.password);
     const user = await userRepository.create({
       username: dto.username.toLowerCase(),
       email: dto.email.toLowerCase(),
       fullName: dto.fullName,
-      password: hashedPassword,
+      password: dto.password,
       isVerified: false,
       provider: AuthProvider.LOCAL,
     });
