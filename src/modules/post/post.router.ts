@@ -27,6 +27,8 @@ router.post(
 
 router.get("/", validate({ query: paginationQuerySchema }), postController.getAllPosts);
 
+router.get("/feed", validate({ query: paginationQuerySchema }), postController.getFeed);
+
 router.get("/:postId", validate({ params: postIdParamSchema }), postController.getPostById);
 
 router.patch(

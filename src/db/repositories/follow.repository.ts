@@ -37,6 +37,13 @@ export class FollowRepository extends BaseRepository<IFollow> {
     const docs = await this.model.find({ follower: userId }).select("following");
     return docs.map((d) => d.following.toString());
   }
+
+  async getAcceptedFollowingIds(userId: string): Promise<string[]> {
+    const docs = await this.model
+      .find({ follower: userId, status: FollowStatus.ACCEPTED })
+      .select("following");
+    return docs.map((d) => d.following.toString());
+  }
 }
 
 export const followRepository = new FollowRepository();

@@ -15,7 +15,8 @@ export class UserRepository extends BaseRepository<IUser> {
   }
 
   async searchUsers(query: string, excludeUserId: string, skip: number, limit: number) {
-    const regex = new RegExp(query, "i");
+    const escaped = query.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const regex = new RegExp(escaped, "i");
     return this.model
       .find({
         _id: { $ne: excludeUserId },

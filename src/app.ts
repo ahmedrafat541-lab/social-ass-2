@@ -5,7 +5,7 @@ import { Readable } from "stream";
 import authRouter from "./modules/auth/auth.router";
 import userRouter from "./modules/user/user.router";
 import postRouter from "./modules/post/post.router";
-import commentRouter from "./modules/comment/comment.router";
+import notificationRouter from "./modules/notification/notification.router";
 import { notFoundHandler, globalErrorHandler } from "./middlewares/error.middleware";
 import s3Service from "./utils/s3.service";
 
@@ -49,7 +49,7 @@ export const createApp = (): Application => {
   app.use("/api/v1/auth", authRouter);
   app.use("/api/v1/users", userRouter);
   app.use("/api/v1/posts", postRouter);
-  app.use("/api/v1/comments", commentRouter);
+  app.use("/api/v1/notifications", notificationRouter);
 
   // error handlers
   app.use(notFoundHandler);

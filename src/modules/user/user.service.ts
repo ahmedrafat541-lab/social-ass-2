@@ -2,9 +2,11 @@ import { Types } from "mongoose";
 import { userRepository } from "../../db/repositories/user.repository";
 import { followRepository } from "../../db/repositories/follow.repository";
 import { FollowStatus } from "../../db/models/follow.model";
+import { NotificationTypeEnum } from "../../db/models/notification.model";
 import { redisService } from "../../config/redis";
 import { AppError } from "../../utils/app-error";
 import { compareHash, hashText } from "../../utils/hash";
+import { notificationService } from "../notification/notification.service";
 import {
   UpdateProfileDto,
   UpdatePrivacyDto,
@@ -32,9 +34,9 @@ export class UserService {
     const followRelation = isOwner
       ? null
       : await followRepository.findOne({
-          follower: new Types.ObjectId(viewerId),
-          following: new Types.ObjectId(targetUserId),
-        });
+        follower: new Types.ObjectId(viewerId),
+        following: new Types.ObjectId(targetUserId),
+      });
 
     const isFollowing = followRelation?.status === FollowStatus.ACCEPTED;
     const followStatus = followRelation ? followRelation.status : "none";
@@ -175,6 +177,19 @@ export class UserService {
       await userRepository.updateOne({ _id: followerId }, { $inc: { followingCount: 1 } });
     }
 
+    try {
+      await notificationService.createNotification(followerId, {
+        recipient_id: targetUserId,
+        type:
+          status === FollowStatus.PENDING
+            ? NotificationTypeEnum.FOLLOW_REQUEST
+            : NotificationTypeEnum.FOLLOW,
+        target_id: followerId,
+      });
+    } catch (error) {
+      console.error(error);
+    }
+
     return { status };
   }
 
@@ -233,6 +248,16 @@ export class UserService {
     );
     await userRepository.updateOne({ _id: userId }, { $inc: { followersCount: 1 } });
     await userRepository.updateOne({ _id: followerId }, { $inc: { followingCount: 1 } });
+
+    try {
+      await notificationService.createNotification(userId, {
+        recipient_id: followerId,
+        type: NotificationTypeEnum.FOLLOW_ACCEPTED,
+        target_id: userId,
+      });
+    } catch (error) {
+      console.error(error);
+    }
 
     return { status: "accepted" };
   }

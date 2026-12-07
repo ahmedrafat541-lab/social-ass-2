@@ -23,6 +23,7 @@ export class CommentController {
 
   getPostComments = asyncHandler(async (req: Request, res: Response) => {
     const result = await commentService.getPostComments(
+      req.user!.id,
       req.params.postId,
       req.query as unknown as PaginationQueryDto
     );

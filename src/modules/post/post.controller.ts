@@ -24,8 +24,16 @@ export class PostController {
     return successResponse({ res, data: result });
   });
 
+  getFeed = asyncHandler(async (req: Request, res: Response) => {
+    const result = await postService.getFeed(
+      req.user!.id,
+      req.query as unknown as PaginationQueryDto
+    );
+    return successResponse({ res, data: result });
+  });
+
   getPostById = asyncHandler(async (req: Request, res: Response) => {
-    const post = await postService.getPostById(req.params.postId);
+    const post = await postService.getPostById(req.user!.id, req.params.postId);
     return successResponse({ res, data: post });
   });
 

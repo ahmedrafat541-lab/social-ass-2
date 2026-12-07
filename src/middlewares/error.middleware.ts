@@ -12,9 +12,20 @@ export const globalErrorHandler = (
   res: Response,
   next: NextFunction
 ) => {
-  // console.log("Error:", err);
-  const statusCode = err instanceof AppError ? err.statusCode : 500;
-  const message = err.message || "Something went wrong";
+  let statusCode = err instanceof AppError ? err.statusCode : 500;
+  let message = err.message || "Something went wrong";
+
+  if (err.name === "CastError") {
+    statusCode = 400;
+    message = `Invalid ${err.path}: ${err.value}`;
+  } else if (err.name === "ValidationError") {
+    statusCode = 422;
+    message = err.message || "Validation error";
+  } else if (err.code === 11000) {
+    statusCode = 409;
+    const fields = Object.keys(err.keyValue || {}).join(", ");
+    message = fields ? `Duplicate value for ${fields}` : "Duplicate key error";
+  }
 
   return res.status(statusCode).json({
     success: false,
