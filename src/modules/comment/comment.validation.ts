@@ -16,7 +16,11 @@ export const paginationQuerySchema = z.object({
 });
 
 export const createCommentSchema = z.object({
-  content: z.string().trim().min(1).max(2000).optional(),
+  content: z.preprocess(
+    (val) => (typeof val === "string" && val.trim() === "" ? undefined : val),
+    z.string().trim().min(1).max(2000).optional()
+  ),
+  parentId: z.string().regex(objectIdRegex, "Invalid parent comment ID").optional(),
 });
 
 export const updateCommentSchema = z.object({

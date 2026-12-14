@@ -4,6 +4,7 @@ export interface IComment {
   content?: string;
   attachments?: string[];
   postId: Types.ObjectId;
+  parentId?: Types.ObjectId | null;
   createdBy: Types.ObjectId;
   likes?: Types.ObjectId[];
   isDeleted?: boolean;
@@ -31,6 +32,12 @@ const commentSchema = new Schema<IComment>(
       type: Schema.Types.ObjectId,
       ref: "Post",
       required: true,
+      index: true,
+    },
+    parentId: {
+      type: Schema.Types.ObjectId,
+      ref: "Comment",
+      default: null,
       index: true,
     },
     createdBy: {

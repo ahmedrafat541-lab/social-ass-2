@@ -1,3 +1,4 @@
+
 import { Request, Response } from "express";
 import { asyncHandler } from "../../utils/async-handler";
 import { successResponse } from "../../utils/response";
@@ -30,6 +31,17 @@ export class NotificationController {
     return successResponse({
       res,
       message: "All notifications marked as read",
+    });
+  });
+
+  deleteNotification = asyncHandler(async (req: Request, res: Response) => {
+    await notificationService.deleteNotification(
+      req.user!.id,
+      req.params.notificationId
+    );
+    return successResponse({
+      res,
+      message: "Notification deleted successfully",
     });
   });
 }

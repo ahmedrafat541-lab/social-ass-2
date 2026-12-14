@@ -31,7 +31,7 @@ export class CommentController {
   });
 
   getCommentById = asyncHandler(async (req: Request, res: Response) => {
-    const comment = await commentService.getCommentById(req.params.commentId);
+    const comment = await commentService.getCommentById(req.user!.id, req.params.commentId);
     return successResponse({ res, data: comment });
   });
 
